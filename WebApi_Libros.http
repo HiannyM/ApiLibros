@@ -1,0 +1,6 @@
+@WebApi_Libros_HostAddress = http://localhost:5195
+
+GET {{WebApi_Libros_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
