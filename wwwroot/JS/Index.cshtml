@@ -1,0 +1,77 @@
+﻿<h1>Libros</h1>
+
+<input id="titulo" placeholder="Titulo">
+<input id="autor" placeholder="Autor">
+<button onclick="crearLibro()">Crear</button>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Titulo</th>
+            <th>Autor</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+</table>
+
+<script >
+    const url = "http://localhost:5195/api/libros";
+
+    async function cargarLibros() {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const tabla = document.getElementById("tabla");
+        tabla.innerHTML = "";
+
+        data.forEach(l => {
+          tabla.innerHTML += `
+          <tr>
+          <td>${l.id}</td>
+          <td>${l.titulo}</td>
+          <td>${l.autor}</td>
+          <td>
+          <button onclick="eliminar(${l.id})">Eliminar</button>
+          </td>
+          </tr>
+          `;
+        });
+
+      } catch (error) {
+        alert("Error cargando libros");
+      }
+    }
+
+    async function crearLibro() {
+      try {
+        const titulo = document.getElementById("titulo").value;
+        const autor = document.getElementById("autor").value;
+
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ titulo, autor })
+        });
+
+        cargarLibros();
+      } catch (error) {
+        alert("Error creando libro");
+      }
+    }
+
+    async function eliminar(id) {
+      try {
+        await fetch(`${url}/${id}`, { method: "DELETE" });
+        cargarLibros();
+      } catch (error) {
+        alert("Error eliminando");
+      }
+    }
+
+    cargarLibros();
+        // Cargar al iniciar la página
+    document.addEventListener('DOMContentLoaded', renderTabla);
+</script>
